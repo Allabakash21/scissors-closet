@@ -53,12 +53,26 @@ export const AccountPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [authError, setAuthError] = useState('');
+  const [authError, setAuthError] = useState(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    return searchParams.get('error_description') || hashParams.get('error_description') || '';
+  });
   const [authMessage, setAuthMessage] = useState('');
   const [submittingAuth, setSubmittingAuth] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'addresses' | 'wishlist' | 'reviews'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'addresses' | 'wishlist' | 'reviews'>(() => {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    return hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery' ? 'profile' : 'orders';
+  });
   const [selectedOrder, setSelectedOrder] = useState<OrderWithDetails | null>(null);
+
+  const handleCloseAuth = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   // Profile & password change (derived fallback avoids effect setState cascades)
   const [profName, setProfName] = useState<string | null>(null);
@@ -125,7 +139,15 @@ export const AccountPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
-        <div className="p-7 sm:p-8 rounded-3xl bg-[#121216] border border-[#C5A059]/40 shadow-2xl">
+        <div className="relative p-7 sm:p-8 rounded-3xl bg-[#121216] border border-[#C5A059]/40 shadow-2xl">
+          <button
+            type="button"
+            onClick={handleCloseAuth}
+            aria-label="Close Sign In"
+            className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-[#F8F6F2] hover:bg-white/5 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="w-11 h-11 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] mb-5">
             <UserIcon className="w-5 h-5" />
           </div>
@@ -295,13 +317,23 @@ export const AccountPage: React.FC = () => {
       {activeTab === 'orders' && (
         <div className="mt-8">
           {trackingOrder ? (
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#121216] border border-white/10">
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="text-xs text-[#C5A059] hover:underline mb-6 inline-block"
-              >
-                ← Back to Order History
-              </button>
+            <div className="relative p-6 sm:p-8 rounded-3xl bg-[#121216] border border-white/10">
+              <div className="flex items-center justify-between gap-2 mb-6">
+                <button
+                  onClick={() => setSelectedOrder(null)}
+                  className="text-xs text-[#C5A059] hover:underline inline-block"
+                >
+                  ← Back to Order History
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  aria-label="Close Order Details"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-[#F8F6F2] hover:bg-white/5 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/10">
                 <div>

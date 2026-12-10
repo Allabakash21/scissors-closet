@@ -197,6 +197,7 @@ export interface Review {
   product_id: string;
   user_id: string;
   user_name: string;
+  location?: string | null;
   rating: number;
   title: string;
   comment: string;

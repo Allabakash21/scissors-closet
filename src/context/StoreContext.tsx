@@ -117,10 +117,25 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setAuthLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setAuthLoading(false);
+
+      if (nextSession?.user && (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY')) {
+        const hasAuthTokens =
+          window.location.hash.includes('access_token=') ||
+          window.location.search.includes('code=');
+        if (hasAuthTokens) {
+          if (event === 'PASSWORD_RECOVERY' || window.location.hash.includes('type=recovery')) {
+            notify('Recovery link verified! You can now set a new password in Profile & Security.');
+          } else if (window.location.hash.includes('type=signup') || window.location.search.includes('code=')) {
+            notify('Email confirmed! Welcome to scissors.closet.');
+          }
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+
       if (!nextSession?.user) {
         setProfile(null);
         setIsOwner(false);
@@ -137,7 +152,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [notify]);
 
   // Load authenticated user's profile, role, addresses, persisted cart & persisted wishlist
   useEffect(() => {
@@ -243,7 +258,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (catData && catData.length > 0) setCategories(catData as Category[]);
       if (bannerData && bannerData.length > 0) setBanners(bannerData as Banner[]);
       if (couponData) setCoupons(couponData as Coupon[]);
-      if (revData) setReviews(revData as Review[]);
+      if (revData && revData.length > 0) setReviews(revData as Review[]);
 
       if (prodData && prodData.length > 0) {
         const mapped: ProductWithDetails[] = prodData.map((p: Record<string, unknown>) => {
@@ -405,6 +420,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return {};
   };
 
+  const getRedirectOrigin = () => {
+    const envSite = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
+    if (envSite) return envSite.replace(/\/$/, '');
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return 'https://scissors-closet.abd21.workers.dev';
+    }
+    return window.location.origin;
+  };
+
   const signUp = async (email: string, password: string, fullName: string) => {
     if (!isSupabaseConfigured) {
       return { error: 'Supabase environment variables are not configured yet.' };
@@ -414,7 +438,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/account`,
+        emailRedirectTo: `${getRedirectOrigin()}/account`,
       },
     });
     if (error) return { error: error.message };
@@ -438,7 +462,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const sendPasswordReset = async (email: string) => {
     if (!isSupabaseConfigured) return { error: 'Supabase not configured.' };
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/account`,
+      redirectTo: `${getRedirectOrigin()}/account`,
     });
     if (error) return { error: error.message };
     notify('Password reset link sent to your email.');

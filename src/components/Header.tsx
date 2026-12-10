@@ -192,8 +192,19 @@ export const Header: React.FC = () => {
               <div className="absolute top-full mt-2 left-0 right-0 bg-[#141418] border border-white/15 rounded-xl shadow-2xl overflow-hidden z-50">
                 {instantResults.length > 0 ? (
                   <div>
-                    <div className="px-3.5 py-2 text-[10px] uppercase tracking-widest text-neutral-400 border-b border-white/10">
-                      Matching Pieces
+                    <div className="px-3.5 py-2 text-[10px] uppercase tracking-widest text-neutral-400 border-b border-white/10 flex items-center justify-between">
+                      <span>Matching Pieces</span>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSearchFocused(false);
+                        }}
+                        aria-label="Close Search Results"
+                        className="text-neutral-400 hover:text-white"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                     {instantResults.map((item) => (
                       <button

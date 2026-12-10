@@ -394,7 +394,9 @@ export const HomePage: React.FC = () => {
               .filter((r) => r.is_approved)
               .slice(0, 3)
               .map((rev) => {
-                const prod = publishedProducts.find((p) => p.id === rev.product_id);
+                const prod = publishedProducts.find(
+                  (p) => p.id === rev.product_id || p.slug === rev.product_id
+                );
                 return (
                   <div
                     key={rev.id}
@@ -415,9 +417,14 @@ export const HomePage: React.FC = () => {
                       <p className="text-xs text-neutral-300 leading-relaxed mb-6">{rev.comment}</p>
                     </div>
                     <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs gap-2">
-                      <span className="font-semibold text-[#F8F6F2]">{rev.user_name}</span>
+                      <span className="font-semibold text-[#F8F6F2] truncate">
+                        {rev.user_name}
+                        {rev.location && (
+                          <span className="text-neutral-400 font-normal"> • {rev.location}</span>
+                        )}
+                      </span>
                       {prod && (
-                        <span className="text-[#C5A059] truncate max-w-[160px]">{prod.name}</span>
+                        <span className="text-[#C5A059] truncate max-w-[160px] shrink-0">{prod.name}</span>
                       )}
                     </div>
                   </div>

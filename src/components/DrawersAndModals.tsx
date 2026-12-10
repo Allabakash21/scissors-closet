@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -39,6 +39,18 @@ export const DrawersAndModals: React.FC = () => {
   } = useStore();
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (sizeGuideOpen) setSizeGuideOpen(false);
+        if (cartDrawerOpen) setCartDrawerOpen(false);
+        if (wishlistDrawerOpen) setWishlistDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sizeGuideOpen, cartDrawerOpen, wishlistDrawerOpen, setSizeGuideOpen, setCartDrawerOpen, setWishlistDrawerOpen]);
 
   return (
     <>

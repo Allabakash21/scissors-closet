@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   BarChart3,
@@ -56,6 +57,15 @@ function validateStrongPassword(pwd: string): string | null {
 }
 
 export const AdminDashboardPage: React.FC = () => {
+  const navigate = useNavigate();
+  const handleCloseGate = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
+
   const {
     user,
     isOwner,
@@ -216,7 +226,15 @@ export const AdminDashboardPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="p-8 rounded-3xl bg-[#121216] border border-[#C5A059]/40 shadow-2xl">
+        <div className="relative p-8 rounded-3xl bg-[#121216] border border-[#C5A059]/40 shadow-2xl">
+          <button
+            type="button"
+            onClick={handleCloseGate}
+            aria-label="Close Owner Sign In"
+            className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-[#F8F6F2] hover:bg-white/5 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/15 border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] mb-5">
             <Shield className="w-6 h-6" />
           </div>
@@ -275,7 +293,15 @@ export const AdminDashboardPage: React.FC = () => {
   if (!isOwner) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
-        <div className="p-8 rounded-3xl bg-[#121216] border border-red-500/40 text-center space-y-4">
+        <div className="relative p-8 rounded-3xl bg-[#121216] border border-red-500/40 text-center space-y-4">
+          <button
+            type="button"
+            onClick={handleCloseGate}
+            aria-label="Close"
+            className="absolute top-5 right-5 p-2 rounded-xl text-neutral-400 hover:text-[#F8F6F2] hover:bg-white/5 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
           <div className="w-14 h-14 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-red-400 mx-auto">
             <ShieldAlert className="w-7 h-7" />
           </div>
