@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   Heart,
   Menu,
-  Scissors,
   Search,
   Shield,
   ShieldCheck,
@@ -105,9 +104,11 @@ export const Header: React.FC = () => {
             </button>
 
             <Link to="/" className="flex items-center gap-2.5 text-left group min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#C5A059] to-[#8C6D32] flex items-center justify-center text-[#0B0B0D] shadow-lg group-hover:scale-105 transition-transform shrink-0">
-                <Scissors className="w-4 h-4 sm:w-5 sm:h-5 -rotate-45 stroke-[2.2]" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="scissors.closet"
+                className="h-8 sm:h-10 w-auto object-contain shrink-0 transition-transform group-hover:scale-105"
+              />
               <div className="min-w-0">
                 <span className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-[#F8F6F2] block leading-none truncate">
                   scissors<span className="text-[#C5A059]">.</span>closet
@@ -329,9 +330,16 @@ export const Header: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <span className="font-serif text-xl font-bold">
-                    scissors<span className="text-[#C5A059]">.</span>closet
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <img
+                      src="/logo.png"
+                      alt="scissors.closet"
+                      className="h-7 w-auto object-contain shrink-0"
+                    />
+                    <span className="font-serif text-xl font-bold">
+                      scissors<span className="text-[#C5A059]">.</span>closet
+                    </span>
+                  </div>
                   <button
                     onClick={() => setMobileMenuOpen(false)}
                     aria-label="Close Menu"

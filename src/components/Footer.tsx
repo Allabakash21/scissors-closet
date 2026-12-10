@@ -4,7 +4,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  Scissors,
   Send,
   X,
 } from 'lucide-react';
@@ -44,9 +43,11 @@ export const Footer: React.FC = () => {
         {/* Brand */}
         <div>
           <div className="flex items-center gap-2.5 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-[#C5A059] flex items-center justify-center text-[#0B0B0D] shrink-0">
-              <Scissors className="w-4 h-4 -rotate-45 stroke-[2.2]" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="scissors.closet"
+              className="h-9 w-auto object-contain shrink-0"
+            />
             <span className="font-serif text-2xl font-bold text-[#F8F6F2]">
               scissors<span className="text-[#C5A059]">.</span>closet
             </span>
